@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奇门遁甲排盘</title>
+<style>
+:root{
+  --bg:#EEEAE2;--card:#FBF8F1;--card2:#EAE4D9;--line:#E0D8CB;--fg:#2B241D;--mut:#6D6258;
+  --primary:#D45D35;--primary-d:#b8491f;--warm:#C25A38;--blue:#2563eb;--green:#15803d;--gold:#B45309;--red:#dc2626;
+  --good:#5f7d4f;--mid:#c99a4e;--bad:#c05a44;
+  --radius:16px;--shadow-sm:0 1px 2px rgba(43,36,29,.06);--shadow:0 4px 6px -1px rgba(43,36,29,.08),0 2px 4px -2px rgba(43,36,29,.06);--shadow-lg:0 10px 15px -3px rgba(43,36,29,.10),0 4px 6px -4px rgba(43,36,29,.08);
+}
+:root[data-theme="dark"]{
+  --bg:#17140F;--card:#221D16;--card2:#2A241C;--line:#37301F;--fg:#ECE6DC;--mut:#A99E8F;
+  --primary:#E06A41;--primary-d:#c85630;--warm:#c85a34;--blue:#6ea8fe;--green:#5bbf7f;--gold:#d9a441;--red:#ef6a5f;
+  --good:#84a86f;--mid:#d9a441;--bad:#e07a5f;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);--shadow:0 4px 6px -1px rgba(0,0,0,.4);--shadow-lg:0 12px 20px -6px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.55}
+a{color:inherit;text-decoration:none}
+/* 顶部导航 */
+.nav{position:sticky;top:0;z-index:20;backdrop-filter:saturate(1.4) blur(8px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.logo{width:30px;height:30px;display:block;color:var(--primary)}
+.nav-links{display:flex;align-items:center;gap:18px;font-size:14px;color:var(--mut)}
+.themeBtn{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--card);border-radius:10px;color:var(--fg);cursor:pointer;padding:0;box-shadow:var(--shadow-sm);transition:transform .15s,background .15s}
+.themeBtn:hover{transform:translateY(-1px);background:var(--card2)}
+.themeBtn svg{width:18px;height:18px;display:block}
+/* 容器 */
+.wrap{max-width:1040px;margin:0 auto;padding:32px 20px 64px}
+.hero{text-align:center;padding:28px 0 30px}
+.hero h1{font-size:34px;font-weight:800;margin:0 0 8px;letter-spacing:-.02em;background:linear-gradient(135deg,var(--primary),var(--warm));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:15px;margin:0}
+/* 卡片 */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.ctrl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:20px;margin-bottom:22px}
+.ctrl label{font-size:12px;color:var(--mut);display:block;margin-bottom:5px;font-weight:600;letter-spacing:.02em}
+select,input{width:100%;padding:9px 11px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;font-size:14px;outline:none;transition:border .15s,box-shadow .15s}
+select:focus,input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
+button.go{grid-column:1/-1;padding:13px;background:linear-gradient(135deg,var(--primary),var(--warm));color:#fff;border:none;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s}
+button.go:hover{transform:translateY(-1px);box-shadow:var(--shadow-lg)}
+.info{padding:16px 18px;font-size:13.5px;line-height:2;margin-bottom:22px}
+.info b{color:var(--primary)}
+/* 九宫 */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px}
+.gong{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;min-height:132px;position:relative;font-size:13px;box-shadow:var(--shadow-sm);transition:transform .12s,box-shadow .12s}
+.gong:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.gong .num{position:absolute;top:9px;right:11px;color:var(--mut);font-size:11px;font-weight:600}
+.shen{color:var(--blue);font-weight:600}.star{color:var(--gold);font-weight:700}.men{color:var(--green);font-weight:700}
+.hide{color:#a98b5a;font-size:12px;margin-right:3px}
+.starl{display:inline-flex;align-items:baseline}
+.tg{color:var(--fg);font-weight:600}.di{color:var(--mut)}
+.ln{position:relative;text-align:center;min-height:1.7em;line-height:1.7em;font-size:13px}
+.r{position:absolute;right:8px;top:0}
+.badge{font-size:11px;padding:1px 6px;border-radius:6px;margin-left:4px;font-weight:700}
+.b-ma{background:var(--red);color:#fff}
+.kongmark{color:var(--gold);font-size:18px;font-weight:700;margin-left:4px;line-height:1}
+/* 十年运 */
+.ys{margin-top:8px}
+.ys h2{font-size:20px;margin:0 0 14px;font-weight:800;letter-spacing:-.01em}
+.ys .head{padding:14px 18px;font-size:13.5px;line-height:2;margin-bottom:16px}
+.ys .head b{color:var(--primary)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:160px;padding:18px;margin-bottom:16px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar .fill{width:74%;border-radius:6px 6px 0 0;min-height:2px;transition:height .35s}
+.bar .yr{font-size:10px;color:var(--mut);margin-top:6px}
+.bar .sc{font-size:10px;color:var(--fg);font-weight:700}
+table.dt{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;overflow:hidden}
+table.dt th,table.dt td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center}
+table.dt th{background:var(--card2);color:var(--mut);font-weight:600}
+table.dt tr:last-child td{border-bottom:none}
+.lv-大吉,.lv-吉{color:var(--good)}.lv-平{color:var(--mid)}.lv-凶,.lv-大凶{color:var(--bad)}
+.foot{color:var(--mut);font-size:12.5px;margin-top:26px;line-height:1.9}
+.foot b{color:var(--fg)}
+@media(max-width:640px){.ctrl{grid-template-columns:repeat(2,1fr)}.hero h1{font-size:26px}.nav-links{display:none}}
+</style></head>
+<body>
+<nav class="nav"><div class="nav-in">
+  <div class="brand"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><g fill="currentColor"><g transform="rotate(0 50 50)"><rect x="38" y="4" width="24" height="3" rx="1"/><rect x="38" y="11" width="24" height="3" rx="1"/><rect x="38" y="18" width="24" height="3" rx="1"/></g><g transform="rotate(45 50 50)"><rect x="38" y="4" width="10" height="3" rx="1"/><rect x="52" y="4" width="10" height="3" rx="1"/><rect x="38" y="11" width="24" height="3" rx="1"/><rect x="38" y="18" width="24" height="3" rx="1"/></g><g transform="rotate(90 50 50)"><rect x="38" y="4" width="24" height="3" rx="1"/><rect x="38" y="11" width="10" height="3" rx="1"/><rect x="52" y="11" width="10" height="3" rx="1"/><rect x="38" y="18" width="24" height="3" rx="1"/></g><g transform="rotate(135 50 50)"><rect x="38" y="4" width="10" height="3" rx="1"/><rect x="52" y="4" width="10" height="3" rx="1"/><rect x="38" y="11" width="10" height="3" rx="1"/><rect x="52" y="11" width="10" height="3" rx="1"/><rect x="38" y="18" width="24" height="3" rx="1"/></g><g transform="rotate(180 50 50)"><rect x="38" y="4" width="24" height="3" rx="1"/><rect x="38" y="11" width="24" height="3" rx="1"/><rect x="38" y="18" width="10" height="3" rx="1"/><rect x="52" y="18" width="10" height="3" rx="1"/></g><g transform="rotate(225 50 50)"><rect x="38" y="4" width="10" height="3" rx="1"/><rect x="52" y="4" width="10" height="3" rx="1"/><rect x="38" y="11" width="24" height="3" rx="1"/><rect x="38" y="18" width="10" height="3" rx="1"/><rect x="52" y="18" width="10" height="3" rx="1"/></g><g transform="rotate(270 50 50)"><rect x="38" y="4" width="24" height="3" rx="1"/><rect x="38" y="11" width="10" height="3" rx="1"/><rect x="52" y="11" width="10" height="3" rx="1"/><rect x="38" y="18" width="10" height="3" rx="1"/><rect x="52" y="18" width="10" height="3" rx="1"/></g><g transform="rotate(315 50 50)"><rect x="38" y="4" width="10" height="3" rx="1"/><rect x="52" y="4" width="10" height="3" rx="1"/><rect x="38" y="11" width="10" height="3" rx="1"/><rect x="52" y="11" width="10" height="3" rx="1"/><rect x="38" y="18" width="10" height="3" rx="1"/><rect x="52" y="18" width="10" height="3" rx="1"/></g></g><g><circle cx="50" cy="50" r="14" fill="currentColor"/><path d="M50 36 a14 14 0 0 1 0 28 a7 7 0 0 1 0 -14 a7 7 0 0 0 0 -14 z" fill="var(--bg)"/><circle cx="50" cy="43" r="2.4" fill="var(--bg)"/><circle cx="50" cy="57" r="2.4" fill="currentColor"/></g></svg>奇门遁甲</div>
+  <div class="nav-links"><span>排盘 · 十年运</span><button class="themeBtn" id="themeBtn" onclick="toggleTheme()" title="切换白天/黑夜" aria-label="切换主题"></button></div>
+</div></nav>
+<div class="wrap">
+<div class="hero"><h1>奇门遁甲排盘</h1><p>四柱起局 · 九宫飞布 · 十年运势 · 纯前端计算</p></div>
+<div class="ctrl panel">
+  <div><label>历法</label><select id="cal" onchange="syncLimits()"><option value="solar">公历（阳历）</option><option value="lunar">农历（阴历）</option></select></div>
+  <div><label>排盘法</label><select id="type"><option value="0">转盘</option><option value="1">飞盘</option><option value="2">鸣法</option></select></div>
+  <div><label>起局法</label><select id="jutype"><option value="0">拆补</option><option value="1">茅山</option><option value="2">置闰</option></select></div>
+  <div><label>占时家</label><select id="ymdh"><option value="0">时家</option><option value="1">日家</option><option value="2">月家</option><option value="3">年家</option></select></div>
+  <div><label>年</label><input id="year" type="number" min="1900" max="2100" step="1" value="2026" oninput="syncLimits()"></div>
+  <div><label>月</label><input id="month" type="number" min="1" max="12" step="1" value="12" oninput="syncLimits()"></div>
+  <div><label>日</label><input id="day" type="number" min="1" max="31" step="1" value="7" oninput="syncLimits()"></div>
+  <div><label>时</label><select id="hour">
+    <option value="0">23–1 子</option><option value="2">1–3 丑</option><option value="4">3–5 寅</option>
+    <option value="6">5–7 卯</option><option value="8">7–9 辰</option><option value="10">9–11 巳</option>
+    <option value="12" selected>11–13 午</option><option value="14">13–15 未</option><option value="16">15–17 申</option>
+    <option value="18">17–19 酉</option><option value="20">19–21 戌</option>    <option value="22">21–23 亥</option></select></div>
+  <div><label>性别</label><select id="gender"><option value="male">男</option><option value="female">女</option></select></div>
+  <button class="go" onclick="go()">开始排盘</button>
+</div>
+<div class="info panel" id="info">选择参数后排盘。</div>
+<div class="grid" id="grid"></div>
+<div class="ys" id="ys"></div>
+<div class="foot">
+<b>使用说明：</b>选择历法（公历或农历）、出生年/月/日与时辰，再选排盘法（转盘/飞盘/鸣法）、起局法（拆补/茅山/置闰）与占时层级（时家/日家/月家/年家），点击「开始排盘」即可查看四柱、节气、局数、值符值使与九宫命盘；填农历时会自动换算为对应公历起盘。页面下方「十年运势」按性别与出生年推算大运与逐年趋势。<br>
+<b>图例：</b>黄=值符/九星，绿=八门，蓝=八神，灰=地盘干，白=天盘干；马=驿马，○=旬空。
+</div>
+</div>
+<script src="qimen.bundle.js"></script>
+<script>
+const ORDER=[4,9,2,3,5,7,8,1,6];
+// —— 输入范围与校验 ——
+function daysInSolar(y,m){return new Date(y,m,0).getDate();}
+function lunarMaxDay(y,m){try{return window.QiMen.lunarMonthDays(y,m);}catch(e){return 30;}}
+function maxDay(){const y=+year.value,m=+month.value;return cal.value==="lunar"?lunarMaxDay(y,m):daysInSolar(y,m);}
+function syncLimits(){
+  // 月上限：公历/农历都是1-12；年1900-2100
+  let y=+year.value; if(y<1900)y=1900; if(y>2100)y=2100;
+  let m=+month.value; if(m<1)m=1; if(m>12)m=12;
+  const md=maxDay(); let dd=+day.value; if(dd<1)dd=1; if(dd>md)dd=md;
+  day.max=md;
+  // 仅在越界时纠正（不覆盖合法输入）
+  if(+year.value!==y)year.value=y; if(+month.value!==m)month.value=m; if(+day.value!==dd)day.value=dd;
+}
+function validate(){
+  const y=+year.value,m=+month.value,d=+day.value;
+  if(!y||!m||!d||isNaN(y)||isNaN(m)||isNaN(d))return"请填写完整的年、月、日";
+  if(y<1900||y>2100)return"年份需在 1900–2100 之间";
+  if(m<1||m>12)return"月份需在 1–12 之间";
+  const md=maxDay();
+  if(d<1||d>md)return (cal.value==="lunar"?`农历${m}月只有 ${md} 天（1–${md}）`:`${y}年${m}月只有 ${md} 天（1–${md}）`);
+  return null;
+}
+function go(){
+ const err=validate();
+ if(err){info.innerHTML='<span style="color:#ff6b6b">输入有误：'+err+'</span>';grid.innerHTML='';ys.innerHTML='';return;}
+ const inp={type:+type.value,jutype:+jutype.value,ymdh:+ymdh.value,y:+year.value,m:+month.value,d:+day.value,hour:+hour.value,cal:cal.value};
+ let r; try{r=window.QiMen.paipan(inp);}catch(e){info.innerHTML="计算错误:"+e.message;return;}
+ let conv="";
+ if(inp.cal==="lunar"){ const s=window.QiMen.lunarToSolar(inp.y,inp.m,inp.d,false); conv=`<div style="color:#c9a94a;margin-bottom:4px">历法：农历${inp.m}月${inp.d}日 → <b>已换算为公历 ${s.year}-${String(s.month).padStart(2,"0")}-${String(s.day).padStart(2,"0")}（排盘用此公历）</b></div>`; }
+ info.innerHTML=conv+`<b>${r.ganzhi.join(" ")}</b>　旬首 ${r.xunshou.join(" ")}　空亡 ${r.kongwang.join(" ")}<br>`+
+  `节气 ${r.terms.join(" → ")}<br>`+
+  `<b>${r.ju.dun}${r.ju.ju}局</b> ${r.ju.yuan}（${r.ju.termName}）　${r.ju.xundun}<br>`+
+  `值符 ${r.zhifu.star} 落${r.zhifu.gong}宫　值使 ${r.zhishi.men} 落${r.zhishi.gong}宫`;
+ const c={};r.cells.forEach(x=>c[x.gong]=x);
+ grid.innerHTML=ORDER.map(g=>{const x=c[g]||{};
+  let badges="";if(x.mark==="马")badges+='<span class="badge b-ma">马</span>';if(x.kong)badges+='<span class="kongmark">○</span>';
+  return `<div class="gong"><span class="num">${g}宫</span>
+   <div class="ln shen">${x.shen||""}${badges}</div>
+   <div class="ln"><span class="starl"><span class="hide">${x.hide||""}</span>${x.star||""}</span><span class="r tg">${x.tg||""}</span></div>
+   <div class="ln"><span class="men">${x.men||""}</span><span class="r di">${x.di||""}</span></div></div>`;}).join("");
+ // —— 十年运 ——
+ try{
+  const f=window.QiMen.fortune({y:+year.value,m:+month.value,d:+day.value,hour:+hour.value,gender:gender.value,cal:cal.value});
+  const barColor=s=>s>=55?'var(--good)':s>=45?'var(--mid)':'var(--bad)';
+  const bars=f.yearly.map(x=>`<div class="bar"><span class="sc">${x.score}</span><div class="fill" style="height:${x.score}%;background:var(--fg);opacity:${(0.28+x.score/100*0.72).toFixed(2)}"></div><span class="yr">${x.year}</span></div>`).join("");
+  const dt=f.dayun.map(d=>`<tr><td>${d.startAge}–${d.endAge}</td><td>${d.gongName}</td><td>${d.star||"—"}</td><td>${d.men||"—"}</td><td>${d.shen||"—"}</td><td class="lv-${d.level}">${d.level}</td><td>${d.text||""}</td></tr>`).join("");
+  ys.innerHTML=`<h2>十年运势 · 人生K线</h2>
+   <div class="head panel">命宫 <b>${f.mingGongName}</b>　本命局 <b>${f.dun}${f.ju}局</b> ${f.yuan}　大运<b>${f.direction}</b>（每宫管10年）　本十年均分 <b class="lv-${f.decade.avgLevel}">${f.decade.avgScore} ${f.decade.avgLevel}</b></div>
+   <div class="bars panel">${bars}</div>
+   <table class="dt panel"><thead><tr><th>年龄</th><th>宫</th><th>九星</th><th>八门</th><th>八神</th><th>吉凶</th><th>断语</th></tr></thead><tbody>${dt}</tbody></table>`;
+ }catch(e){ys.innerHTML='<div class="head">十年运计算失败：'+e.message+'</div>';}
+}
+const ICON_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const ICON_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+function applyTheme(t){document.documentElement.setAttribute('data-theme',t);const b=document.getElementById('themeBtn');if(b)b.innerHTML=t==='dark'?ICON_SUN:ICON_MOON;}
+function toggleTheme(){const cur=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';localStorage.setItem('qm_theme',cur);applyTheme(cur);}
+(function initTheme(){const saved=localStorage.getItem('qm_theme');const t=saved||(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');applyTheme(t);})();
+go();
+syncLimits();</script></body></html>
