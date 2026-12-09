@@ -455,19 +455,18 @@ function levelOf(sc){ return sc>=70?'大吉':sc>=55?'吉':sc>=45?'平':sc>=30?'�
 const STAR_TXT={天蓬:'智谋暗藏、防小人盗失',天芮:'病符缠绕、宜调养',禽芮:'厚积待时、防迟滞',天冲:'冲动进取、忌躁',天辅:'文昌辅弼、利学业贵人',天禽:'中正得位、逢凶化吉',天心:'谋断明晰、利医道决策',天柱:'口舌是非、宜守',天任:'厚重勤恳、利财守成',天英:'文彩声名、防虚耗'};
 const MEN_TXT={开门:'事业开拓、贵人显达',休门:'休养安泰、贵人和合',生门:'生发获利、置产进益',伤门:'竞争损伤、防意外',杜门:'闭塞蛰伏、宜守密',景门:'文书显扬、防虚火',死门:'滞塞守成、忌妄动',惊门:'惊恐口舌、防讼非','中门':'中正平稳'};
 
-// 大运顺/逆：阳遁男顺女逆、阴遁男逆女顺；沿洛书数 1..9 循环，每宫10年
-function dayunOrder(mingGong, dun, male){
-  const dir = (dun==='阳' && male) || (dun==='阴' && !male) ? 1 : -1;
+// 大运顺/逆：阳遁顺行、阴遁逆行（与性别无关）；沿洛书数 1..9 循环，每宫10年
+function dayunOrder(mingGong, dun){
+  const dir = dun==='阳' ? 1 : -1;
   const seq=[]; let g=mingGong;
   for(let i=0;i<9;i++){ seq.push(g); g = dir>0 ? (g%9)+1 : (g===1?9:g-1); }
   return seq;
 }
 
-function fortune({y,m,d,hour=12,gender='male',startYear=null}){
+function fortune({y,m,d,hour=12,startYear=null}){
   const chart = castChart({y,m,d,hour,type:0,jutype:0,ymdh:0}); // 以生时起奇门命局（转盘·拆补·时家）
   const mingGong = chart.zhifu.gong;
-  const male = (gender==='male'||gender===1||gender==='男'||gender==='1');
-  const seq = dayunOrder(mingGong, chart.dun, male);
+  const seq = dayunOrder(mingGong, chart.dun);
   const cells = chart.cells;
 
   // 大运表：每宫10年，第0步=命宫(1-10岁)
@@ -505,7 +504,7 @@ function fortune({y,m,d,hour=12,gender='male',startYear=null}){
   const avg = Math.round(yearly.reduce((a,b)=>a+b.score,0)/yearly.length);
   return {
     chart, mingGong, mingGongName:GONG_NAME[mingGong], dun:chart.dun, ju:chart.ju, yuan:chart.yuan,
-    direction: ((chart.dun==='阳'&&male)||(chart.dun==='阴'&&!male))?'顺行':'逆行',
+    direction: chart.dun==='阳'?'顺行':'逆行',
     dayun, yearly, decade:{startYear:sy, avgScore:avg, avgLevel:levelOf(avg)},
   };
 }

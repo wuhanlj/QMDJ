@@ -35,7 +35,7 @@ a{color:inherit;text-decoration:none}
 .hero p{color:var(--mut);font-size:15px;margin:0}
 /* 卡片 */
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
-.ctrl{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:20px;margin-bottom:22px}
+.ctrl{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:20px;margin-bottom:22px}
 .ctrl label{font-size:12px;color:var(--mut);display:block;margin-bottom:5px;font-weight:600;letter-spacing:.02em}
 select,input{width:100%;padding:9px 11px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:10px;font-size:14px;outline:none;transition:border .15s,box-shadow .15s}
 select:focus,input:focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
@@ -60,6 +60,8 @@ button.go:hover{transform:translateY(-1px);box-shadow:var(--shadow-lg)}
 /* 十年运 */
 .ys{margin-top:8px}
 .ys h2{font-size:20px;margin:0 0 14px;font-weight:800;letter-spacing:-.01em}
+.ys-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ys-top h2{margin:0}
 .ys .head{padding:14px 18px;font-size:13.5px;line-height:2;margin-bottom:16px}
 .ys .head b{color:var(--primary)}
 .bars{display:flex;align-items:flex-end;gap:10px;height:160px;padding:18px;margin-bottom:16px}
@@ -88,22 +90,24 @@ table.dt tr:last-child td{border-bottom:none}
   <div><label>排盘法</label><select id="type"><option value="0">转盘</option><option value="1">飞盘</option><option value="2">鸣法</option></select></div>
   <div><label>起局法</label><select id="jutype"><option value="0">拆补</option><option value="1">茅山</option><option value="2">置闰</option></select></div>
   <div><label>占时家</label><select id="ymdh"><option value="0">时家</option><option value="1">日家</option><option value="2">月家</option><option value="3">年家</option></select></div>
-  <div><label>年</label><input id="year" type="number" min="1900" max="2100" step="1" value="2026" oninput="syncLimits()"></div>
-  <div><label>月</label><input id="month" type="number" min="1" max="12" step="1" value="12" oninput="syncLimits()"></div>
-  <div><label>日</label><input id="day" type="number" min="1" max="31" step="1" value="7" oninput="syncLimits()"></div>
+  <div><label>年</label><input id="year" type="number" min="1" step="1" value="2026" onchange="syncLimits()"></div>
+  <div><label>月</label><input id="month" type="number" min="1" max="12" step="1" value="12" onchange="syncLimits()"></div>
+  <div><label>日</label><input id="day" type="number" min="1" max="31" step="1" value="7" onchange="syncLimits()"></div>
   <div><label>时</label><select id="hour">
     <option value="0">23–1 子</option><option value="2">1–3 丑</option><option value="4">3–5 寅</option>
     <option value="6">5–7 卯</option><option value="8">7–9 辰</option><option value="10">9–11 巳</option>
     <option value="12" selected>11–13 午</option><option value="14">13–15 未</option><option value="16">15–17 申</option>
     <option value="18">17–19 酉</option><option value="20">19–21 戌</option>    <option value="22">21–23 亥</option></select></div>
-  <div><label>性别</label><select id="gender"><option value="male">男</option><option value="female">女</option></select></div>
   <button class="go" onclick="go()">开始排盘</button>
 </div>
 <div class="info panel" id="info">选择参数后排盘。</div>
 <div class="grid" id="grid"></div>
-<div class="ys" id="ys"></div>
+<div class="ys">
+  <div class="ys-top"><h2>十年运势 · 人生K线</h2></div>
+  <div id="ysbody"></div>
+</div>
 <div class="foot">
-<b>使用说明：</b>选择历法（公历或农历）、出生年/月/日与时辰，再选排盘法（转盘/飞盘/鸣法）、起局法（拆补/茅山/置闰）与占时层级（时家/日家/月家/年家），点击「开始排盘」即可查看四柱、节气、局数、值符值使与九宫命盘；填农历时会自动换算为对应公历起盘。页面下方「十年运势」按性别与出生年推算大运与逐年趋势。<br>
+<b>使用说明：</b>选择历法（公历或农历）、出生年/月/日与时辰，再选排盘法（转盘/飞盘/鸣法）、起局法（拆补/茅山/置闰）与占时层级（时家/日家/月家/年家），点击「开始排盘」即可查看四柱、节气、局数、值符值使与九宫命盘；填农历时会自动换算为对应公历起盘。页面下方「十年运势」按出生年推算大运与逐年趋势。<br>
 <b>图例：</b>黄=值符/九星，绿=八门，蓝=八神，灰=地盘干，白=天盘干；马=驿马，○=旬空。
 </div>
 </div>
@@ -115,21 +119,21 @@ function daysInSolar(y,m){return new Date(y,m,0).getDate();}
 function lunarMaxDay(y,m){try{return window.QiMen.lunarMonthDays(y,m);}catch(e){return 30;}}
 function maxDay(){const y=+year.value,m=+month.value;return cal.value==="lunar"?lunarMaxDay(y,m):daysInSolar(y,m);}
 function syncLimits(){
-  // 月上限：公历/农历都是1-12；年1900-2100
-  let y=+year.value; if(y<1900)y=1900; if(y>2100)y=2100;
-  let m=+month.value; if(m<1)m=1; if(m>12)m=12;
-  const md=maxDay(); let dd=+day.value; if(dd<1)dd=1; if(dd>md)dd=md;
+  // 年份为任意正整数(不设上限)；仅月/日联动校正
+  let m=+month.value; if(!m||m<1)m=1; if(m>12)m=12;
+  const y=+year.value;
+  const md=(y>=1)?maxDay():31; let dd=+day.value; if(!dd||dd<1)dd=1; if(dd>md)dd=md;
   day.max=md;
-  // 仅在越界时纠正（不覆盖合法输入）
-  if(+year.value!==y)year.value=y; if(+month.value!==m)month.value=m; if(+day.value!==dd)day.value=dd;
+  if(+month.value!==m)month.value=m; if(+day.value!==dd)day.value=dd;
 }
 function validate(){
   const y=+year.value,m=+month.value,d=+day.value;
   if(!y||!m||!d||isNaN(y)||isNaN(m)||isNaN(d))return"请填写完整的年、月、日";
-  if(y<1900||y>2100)return"年份需在 1900–2100 之间";
-  if(m<1||m>12)return"月份需在 1–12 之间";
+  if(!Number.isInteger(y)||y<1)return"年份需为正整数";
+  if(cal.value==="lunar"&&(y<1900||y>2100))return"农历换算仅支持 1900–2100 年，请改用公历";
+  if(!Number.isInteger(m)||m<1||m>12)return"月份需为 1–12 的整数";
   const md=maxDay();
-  if(d<1||d>md)return (cal.value==="lunar"?`农历${m}月只有 ${md} 天（1–${md}）`:`${y}年${m}月只有 ${md} 天（1–${md}）`);
+  if(!Number.isInteger(d)||d<1||d>md)return(cal.value==="lunar"?`农历${m}月只有 ${md} 天（1–${md}）`:`${y}年${m}月只有 ${md} 天（1–${md}）`);
   return null;
 }
 function go(){
@@ -152,15 +156,15 @@ function go(){
    <div class="ln"><span class="men">${x.men||""}</span><span class="r di">${x.di||""}</span></div></div>`;}).join("");
  // —— 十年运 ——
  try{
-  const f=window.QiMen.fortune({y:+year.value,m:+month.value,d:+day.value,hour:+hour.value,gender:gender.value,cal:cal.value});
+  const f=window.QiMen.fortune({y:+year.value,m:+month.value,d:+day.value,hour:+hour.value,cal:cal.value});
   const barColor=s=>s>=55?'var(--good)':s>=45?'var(--mid)':'var(--bad)';
   const bars=f.yearly.map(x=>`<div class="bar"><span class="sc">${x.score}</span><div class="fill" style="height:${x.score}%;background:var(--fg);opacity:${(0.28+x.score/100*0.72).toFixed(2)}"></div><span class="yr">${x.year}</span></div>`).join("");
   const dt=f.dayun.map(d=>`<tr><td>${d.startAge}–${d.endAge}</td><td>${d.gongName}</td><td>${d.star||"—"}</td><td>${d.men||"—"}</td><td>${d.shen||"—"}</td><td class="lv-${d.level}">${d.level}</td><td>${d.text||""}</td></tr>`).join("");
-  ys.innerHTML=`<h2>十年运势 · 人生K线</h2>
+  ysbody.innerHTML=`
    <div class="head panel">命宫 <b>${f.mingGongName}</b>　本命局 <b>${f.dun}${f.ju}局</b> ${f.yuan}　大运<b>${f.direction}</b>（每宫管10年）　本十年均分 <b class="lv-${f.decade.avgLevel}">${f.decade.avgScore} ${f.decade.avgLevel}</b></div>
    <div class="bars panel">${bars}</div>
    <table class="dt panel"><thead><tr><th>年龄</th><th>宫</th><th>九星</th><th>八门</th><th>八神</th><th>吉凶</th><th>断语</th></tr></thead><tbody>${dt}</tbody></table>`;
- }catch(e){ys.innerHTML='<div class="head">十年运计算失败：'+e.message+'</div>';}
+ }catch(e){ysbody.innerHTML='<div class="head panel">十年运计算失败：'+e.message+'</div>';}
 }
 const ICON_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 const ICON_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
