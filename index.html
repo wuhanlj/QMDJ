@@ -171,5 +171,15 @@ const ICON_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 function applyTheme(t){document.documentElement.setAttribute('data-theme',t);const b=document.getElementById('themeBtn');if(b)b.innerHTML=t==='dark'?ICON_SUN:ICON_MOON;}
 function toggleTheme(){const cur=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';localStorage.setItem('qm_theme',cur);applyTheme(cur);}
 (function initTheme(){const saved=localStorage.getItem('qm_theme');const t=saved||(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');applyTheme(t);})();
-go();
-syncLimits();</script></body></html>
+// 按当前系统时间初始化默认日期与时辰（不同日期打开显示当天）
+(function initNow(){
+  const n=new Date();
+  year.value=n.getFullYear();
+  month.value=n.getMonth()+1;
+  day.value=n.getDate();
+  const H=n.getHours();
+  let v=(H%2===0)?H:(H+1); if(v>=24)v=0;   // 归入所在时辰：值v覆盖小时 v-1、v
+  hour.value=String(v);
+  syncLimits();
+})();
+go();</script></body></html>
